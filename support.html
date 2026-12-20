@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="zh-HK">
   <head>
     <meta charset="UTF-8" />
@@ -123,29 +124,50 @@
         height: auto;
       }
 
-      .stripe-notice {
-        margin-top: 12px;
-        padding: 12px;
-        border: 2px solid #000;
-        border-radius: 8px;
-        background: #f9f9f9;
-        font-family: "UD Digi Kyokasho NK-R", sans-serif;
-        font-size: 14px;
-        line-height: 1.5;
+      .card-number-wrapper {
+        position: relative;
       }
 
-      #status-msg {
-        margin-top: 12px;
-        font-family: "UD Digi Kyokasho NK-R", sans-serif;
-        font-size: 14px;
+      #card-type-icon {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 32px;
+        height: auto;
+        display: none;
+      }
+
+      #card-number {
+        padding-left: 10px;
+        font-family: monospace;
+        transition: padding-left 0.2s ease;
+      }
+
+      #card-number.has-icon {
+        padding-left: 50px;
+      }
+
+      .extra-fields {
+        display: flex;
+        gap: 10px;
+      }
+
+      .extra-fields > div {
+        flex: 1;
+      }
+
+      #card-holder-hint {
+        display: none;
         color: #c00;
-        min-height: 20px;
+        margin-top: 4px;
+        font-family: "UD Digi Kyokasho NK-R", sans-serif;
       }
 
       button {
         font-family: "UD Digi Kyokasho NK-B", sans-serif;
         width: 100%;
-        margin-top: 20px;
+        margin-top: 25px;
         padding: 12px;
         font-size: 16px;
         background-color: gold;
@@ -153,11 +175,6 @@
         border-radius: 8px;
         cursor: pointer;
         font-weight: bold;
-      }
-
-      button:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
       }
 
       .error {
@@ -173,6 +190,10 @@
         h1 {
           justify-content: center;
         }
+        .extra-fields {
+          flex-direction: column;
+          gap: 0;
+        }
       }
     </style>
   </head>
@@ -187,7 +208,7 @@
 
     <h2>支持我 / サポート / Support Me</h2>
 
-    <form id="supportForm">
+    <form>
       <label for="amount">贊助金額 / 金額 / Amount</label>
       <input type="text" id="amount" placeholder="輸入金額 / 金額を入力 / Enter amount" />
 
@@ -218,15 +239,30 @@
         </div>
       </div>
 
-      <div id="stripe-info" class="stripe-notice" style="display: none;">
-        提交後將跳轉至 Stripe 安全付款頁面填寫卡號、到期日、安全碼及持卡人姓名。<br />
-        送信後、Stripe の安全な決済ページへ移動します。<br />
-        You will be redirected to Stripe Checkout to enter your card details securely.
+      <div id="card-info" style="display: none;">
+        <label for="card-number">卡號 / カード番号 / Card Number：</label>
+        <div class="card-number-wrapper">
+          <img id="card-type-icon" alt="Card Type" />
+          <input type="text" id="card-number" placeholder="0000 0000 0000 0000" autocomplete="off" />
+        </div>
+
+        <div class="extra-fields">
+          <div>
+            <label for="expiry-date">到期日 (MM/YY)：</label>
+            <input type="text" id="expiry-date" maxlength="5" placeholder="MM/YY" />
+          </div>
+          <div>
+            <label for="security-code">安全碼 / セキュリティコード / CVV：</label>
+            <input type="text" id="security-code" maxlength="4" placeholder="CVV" autocomplete="off" />
+          </div>
+        </div>
+
+        <label for="card-holder">持卡人姓名 / カード名義人 / Cardholder Name：</label>
+        <input type="text" id="card-holder" placeholder="CHAN TAI MAN" autocomplete="cc-name" />
+        <small id="card-holder-hint"></small>
       </div>
 
-      <div id="status-msg" role="alert"></div>
-
-      <button type="submit" id="submitBtn">提交 / 送信 / Submit</button>
+      <button type="submit">提交 / 送信 / Submit</button>
     </form>
 
     <script>
@@ -237,7 +273,6 @@
         if (label) label.classList.toggle("error-label", hasError);
       };
 
-      const form = document.getElementById("supportForm");
       const amountInput = document.getElementById("amount");
       const messageInput = document.getElementById("message");
       const counter = document.getElementById("counter");
@@ -245,14 +280,14 @@
       const trigger = paymentSelect.querySelector(".custom-select-trigger");
       const options = paymentSelect.querySelector(".custom-options");
       const selectedText = document.getElementById("selectedText");
-      const stripeInfo = document.getElementById("stripe-info");
-      const statusMsg = document.getElementById("status-msg");
-      const submitBtn = document.getElementById("submitBtn");
+      const cardInfo = document.getElementById("card-info");
 
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get("canceled") === "1") {
-        statusMsg.textContent = "已取消付款 / 決済がキャンセルされました / Payment canceled.";
-      }
+      const cardNumberInput = document.getElementById("card-number");
+      const cardTypeIcon = document.getElementById("card-type-icon");
+      const expiryInput = document.getElementById("expiry-date");
+      const cvvInput = document.getElementById("security-code");
+      const cardHolderInput = document.getElementById("card-holder");
+      const cardHolderHint = document.getElementById("card-holder-hint");
 
       amountInput.addEventListener("input", e => {
         let val = e.target.value.replace("HKD $ ", "");
@@ -267,7 +302,7 @@
 
       const checkAmount = () => {
         const val = amountInput.value.replace("HKD $ ", "").trim();
-        const isValid = val !== "" && val !== "." && !isNaN(val) && parseFloat(val) >= 1 && /^\d+(\.\d{0,2})?$/.test(val);
+        const isValid = val !== "" && val !== "." && !isNaN(val) && parseFloat(val) > 0 && /^\d+(\.\d{0,2})?$/.test(val);
         markError("amount", "label[for='amount']", !isValid);
         return isValid;
       };
@@ -278,10 +313,6 @@
 
       trigger.addEventListener("click", () => options.classList.toggle("open"));
 
-      document.addEventListener("click", e => {
-        if (!paymentSelect.contains(e.target)) options.classList.remove("open");
-      });
-
       paymentSelect.querySelectorAll(".custom-option").forEach(opt => {
         opt.addEventListener("click", () => {
           const text = opt.dataset.text;
@@ -291,7 +322,7 @@
           selectedText.innerHTML = `<img src="${imgUrl}" style="width:20px; margin-right:8px; vertical-align:middle;"> ${text}`;
           paymentSelect.dataset.selected = val;
           options.classList.remove("open");
-          stripeInfo.style.display = val === "card" ? "block" : "none";
+          cardInfo.style.display = val === "card" ? "block" : "none";
           checkPayment();
         });
       });
@@ -302,47 +333,135 @@
         return !!selected;
       };
 
-      form.addEventListener("submit", async e => {
-        e.preventDefault();
-        statusMsg.textContent = "";
+      const cardPatterns = [
+        { type: "Visa", pattern: /^4/, img: "https://upload.wikimedia.org/wikipedia/commons/4/41/Visa_Logo.png" },
+        { type: "MasterCard", pattern: /^5[1-5]/, img: "https://upload.wikimedia.org/wikipedia/commons/0/04/Mastercard-logo.png" },
+        { type: "Amex", pattern: /^3[47]/, img: "https://upload.wikimedia.org/wikipedia/commons/3/30/American_Express_logo_%282018%29.svg" },
+        { type: "UnionPay", pattern: /^62/, img: "https://e7.pngegg.com/pngimages/925/4/png-clipart-logo-unionpay-credit-card-atm-card-bank-card-credit-card-text-payment-thumbnail.png" }
+      ];
 
-        const amountValid = checkAmount();
-        const paymentValid = checkPayment();
-        if (!amountValid || !paymentValid) {
-          statusMsg.textContent = "請檢查金額（最少 HKD $ 1）及支付方式 / 金額と支払い方法を確認してください / Please check amount (min HKD $ 1) and payment method.";
-          return;
+      cardNumberInput.addEventListener("input", e => {
+        let val = e.target.value.replace(/\D/g, "").substring(0, 16);
+        e.target.value = val.replace(/(.{4})/g, "$1 ").trim();
+
+        const match = cardPatterns.find(c => c.pattern.test(val));
+        if (val.length > 0 && match) {
+          cardTypeIcon.src = match.img;
+          cardTypeIcon.style.display = "inline-block";
+          cardNumberInput.classList.add("has-icon");
+        } else {
+          cardTypeIcon.style.display = "none";
+          cardNumberInput.classList.remove("has-icon");
+        }
+        checkCardNumber();
+      });
+
+      const checkCardNumber = () => {
+        const val = cardNumberInput.value.replace(/\s/g, "");
+        markError("card-number", "label[for='card-number']", val.length < 13);
+        return val.length >= 13;
+      };
+
+      let expiryPrev = "";
+      expiryInput.addEventListener("input", e => {
+        let raw = e.target.value.replace(/\D/g, "").substring(0, 4);
+        let newVal = "";
+
+        if (raw.length === 0) {
+          newVal = "";
+        } else if (raw.length === 1) {
+          const firstDigit = parseInt(raw, 10);
+          newVal = firstDigit >= 2 && firstDigit <= 9 ? "0" + firstDigit + "/" : raw;
+        } else {
+          let month = parseInt(raw.substring(0, 2), 10);
+          if (month > 12) month = 12;
+          newVal = String(month).padStart(2, "0") + "/";
+          if (raw.length > 2) newVal += raw.substring(2, 4);
         }
 
-        const rawAmount = amountInput.value.replace("HKD $ ", "").trim();
-        const method = paymentSelect.dataset.selected;
-        const message = messageInput.value.trim();
+        if (newVal !== expiryPrev) {
+          expiryPrev = newVal;
+          e.target.value = newVal;
+        }
+        checkExpiry();
+      });
 
-        submitBtn.disabled = true;
-        submitBtn.textContent = "處理中 / 処理中 / Processing...";
+      const checkExpiry = () => {
+        const val = expiryInput.value.trim();
+        let isValid = /^(0[1-9]|1[0-2])\/\d{2}$/.test(val);
 
-        try {
-          const res = await fetch("/api/create-checkout-session", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ amount: rawAmount, method, message })
-          });
+        if (isValid) {
+          const [m, y] = val.split("/");
+          const expiryMonth = parseInt(m, 10);
+          const expiryYear = 2000 + parseInt(y, 10);
+          const now = new Date();
+          const currentYear = now.getFullYear();
+          const currentMonth = now.getMonth() + 1;
 
-          const data = await res.json();
-          if (res.ok && data.url) {
-            window.location.href = data.url;
-          } else {
-            statusMsg.textContent = data.error || "建立付款工作階段失敗 / Checkout error";
-            submitBtn.disabled = false;
-            submitBtn.textContent = "提交 / 送信 / Submit";
+          if (expiryYear < currentYear || (expiryYear === currentYear && expiryMonth < currentMonth)) {
+            isValid = false;
           }
-        } catch {
-          statusMsg.textContent = "無法連接伺服器 / サーバーに接続できません / Network error";
-          submitBtn.disabled = false;
-          submitBtn.textContent = "提交 / 送信 / Submit";
+        }
+
+        markError("expiry-date", "label[for='expiry-date']", !isValid);
+        return isValid;
+      };
+
+      cvvInput.addEventListener("input", e => {
+        e.target.value = e.target.value.replace(/\D/g, "").substring(0, 4);
+        checkSecurityCode();
+      });
+
+      const checkSecurityCode = () => {
+        const val = cvvInput.value.trim();
+        markError("security-code", "label[for='security-code']", val.length < 3);
+        return val.length >= 3;
+      };
+
+      const CARD_HOLDER_REGEX = /^[A-Z\s'-]+$/;
+      const checkCardHolder = () => {
+        const raw = cardHolderInput.value;
+        const upper = raw.toUpperCase();
+        if (raw !== upper) cardHolderInput.value = upper;
+
+        const trimmed = upper.trim();
+        const hasInvalidChar = trimmed.length > 0 && !CARD_HOLDER_REGEX.test(trimmed);
+        const isEmpty = trimmed === "";
+
+        if (hasInvalidChar) {
+          cardHolderHint.textContent = "只限英文字母、空格、'-' 或 ''' / 英字・スペース・'-'・''' のみ / Letters, spaces, '-' or ''' only";
+          cardHolderHint.style.display = "block";
+        } else {
+          cardHolderHint.textContent = "";
+          cardHolderHint.style.display = "none";
+        }
+
+        const hasError = isEmpty || hasInvalidChar;
+        markError("card-holder", "label[for='card-holder']", hasError);
+        return !hasError;
+      };
+
+      cardHolderInput.addEventListener("input", checkCardHolder);
+
+      document.querySelector("form").addEventListener("submit", e => {
+        e.preventDefault();
+
+        let valid = checkAmount() && checkPayment();
+        if (cardInfo.style.display !== "none") {
+          valid = valid && checkCardNumber() && checkExpiry() && checkSecurityCode() && checkCardHolder();
+        }
+
+        if (valid) {
+          const query = new URLSearchParams({
+            amount: amountInput.value.trim(),
+            method: paymentSelect.dataset.selected,
+            message: messageInput.value.trim()
+          });
+          window.location.href = `success?${query.toString()}`;
         }
       });
 
-      form.addEventListener("keydown", e => {
+      document.querySelector("form").addEventListener("keydown", e => {
         if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") e.preventDefault();
       });
     </script>
