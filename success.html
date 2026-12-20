@@ -1,342 +1,387 @@
 <html lang="zh-HK">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <time>date</time>
-    <title>感謝支持 / ご支援ありがとうございます / Thank You</title>
-    <style>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>感謝支持 / ご支援ありがとうございます / Thank You</title>
+  <style>
+    body {
+      font-family: "UD Digi Kyokasho NK-R", sans-serif;
+      background: #fff;
+      color: #000;
+      padding: 15px;
+      max-width: 600px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+
+    h1, h2 {
+      font-family: "UD Digi Kyokasho NK-B", sans-serif;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    .icon-link {
+      display: inline-block;
+      text-decoration: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .icon-link:hover {
+      transform: scale(1.08);
+      opacity: 0.9;
+    }
+
+    h1 img {
+      height: 60px;
+      width: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .success-box {
+      border: 2px solid #000;
+      border-radius: 12px;
+      padding: 25px 20px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .checkmark {
+      font-size: 48px;
+      color: #2ecc71;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 10px 0;
+      font-size: 22px;
+    }
+
+    .subtitle {
+      color: #444;
+      font-size: 14px;
+      margin: 4px 0;
+    }
+
+    .receipt-date {
+      display: block;
+      margin: 10px 0 0;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .details {
+      text-align: left;
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 20px;
+    }
+
+    .detail-row {
+      margin-bottom: 12px;
+    }
+
+    .detail-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      font-family: "UD Digi Kyokasho NK-B", sans-serif;
+      font-size: 13px;
+      color: #555;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      font-size: 16px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .ref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ref-code {
+      font-family: monospace;
+      font-size: 16px;
+      font-weight: bold;
+      word-break: break-all;
+    }
+
+    .mini-btn {
+      font-family: "UD Digi Kyokasho NK-B", sans-serif;
+      background: #fff;
+      color: #000;
+      border: 2px solid #000;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: #f0f0f0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      font-family: "UD Digi Kyokasho NK-B", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      background-color: gold;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 15px;
+      text-decoration: none;
+      font-weight: bold;
+      flex: 1;
+      min-width: 180px;
+      cursor: pointer;
+      font-size: 15px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: transform 0.1s ease, background-color 0.2s ease;
+    }
+
+    .button:hover {
+      background-color: #ffd700;
+      transform: translateY(-1px);
+    }
+
+    .button.secondary {
+      background-color: #fff;
+      border: 2px solid #000;
+      box-shadow: none;
+    }
+
+    .button.secondary:hover {
+      background-color: #f0f0f0;
+    }
+
+    @media print {
       body {
-        font-family: "UD Digi Kyokasho NK-R", sans-serif;
-        background: #fff;
-        color: #000;
-        padding: 15px;
-        max-width: 600px;
-        margin: 0 auto;
-        box-sizing: border-box;
+        padding: 0;
+        max-width: 100%;
       }
-  
-      h1, h2 {
-        font-family: "UD Digi Kyokasho NK-B", sans-serif;
+      .icon-link, .mini-btn, .actions {
+        display: none !important;
       }
-  
-      h1 {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        font-size: 24px;
-        margin-bottom: 20px;
-      }
-  
-      .icon-link {
-        display: inline-block;
-        text-decoration: none;
-        transition: transform 0.2s ease, opacity 0.2s ease;
-      }
-  
-      .icon-link:hover {
-        transform: scale(1.08);
-        opacity: 0.9;
-      }
-  
-      h1 img {
-        height: 60px;
-        width: 60px;
-        border-radius: 50%;
-        object-fit: cover;
-        display: block;
-      }
-  
       .success-box {
-        border: 2px solid #000;
-        border-radius: 12px;
-        padding: 25px 20px;
-        text-align: center;
-        margin-top: 10px;
-      }
-  
-      .checkmark {
-        font-size: 48px;
-        color: #2ecc71;
-        line-height: 1;
-        margin-bottom: 10px;
-      }
-  
-      h2 {
-        margin: 10px 0;
-        font-size: 22px;
-      }
-  
-      .subtitle {
-        color: #444;
-        font-size: 14px;
-        margin: 4px 0;
-      }
-  
-      .details {
-        text-align: left;
-        background: #f9f9f9;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        padding: 15px;
-        margin-top: 20px;
-      }
-  
-      .detail-row {
-        margin-bottom: 12px;
-      }
-  
-      .detail-row:last-child {
-        margin-bottom: 0;
-      }
-  
-      .detail-label {
-        font-family: "UD Digi Kyokasho NK-B", sans-serif;
-        font-size: 13px;
-        color: #555;
-        display: block;
-        margin-bottom: 3px;
-      }
-  
-      .detail-value {
-        font-size: 16px;
-        word-break: break-word;
-        white-space: pre-wrap;
-      }
-  
-      .ref-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-  
-      .ref-code {
-        font-family: monospace;
-        font-size: 16px;
-        font-weight: bold;
-        word-break: break-all;
-      }
-  
-      .mini-btn {
-        font-family: "UD Digi Kyokasho NK-B", sans-serif;
-        background: #fff;
-        color: #000;
-        border: 2px solid #000;
-        border-radius: 6px;
-        padding: 5px 10px;
-        font-size: 13px;
-        cursor: pointer;
-      }
-  
-      .mini-btn:hover {
-        background: #f0f0f0;
-      }
-  
-      .actions {
-        display: flex;
-        gap: 10px;
-        margin-top: 20px;
-        flex-wrap: wrap;
-      }
-  
-      .button {
-        font-family: "UD Digi Kyokasho NK-B", sans-serif;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #000;
-        background-color: gold;
-        border: none;
-        border-radius: 10px;
-        padding: 12px 15px;
-        text-decoration: none;
-        font-weight: bold;
-        flex: 1;
-        min-width: 180px;
-        cursor: pointer;
-        font-size: 15px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        transition: transform 0.1s ease, background-color 0.2s ease;
-      }
-  
-      .button:hover {
-        background-color: #ffd700;
-        transform: translateY(-1px);
-      }
-  
-      .button.secondary {
-        background-color: #fff;
-        border: 2px solid #000;
+        border: 1px solid #000;
         box-shadow: none;
       }
-  
-      .button.secondary:hover {
-        background-color: #f0f0f0;
+      #statusTitle,
+      #statusSubtitle,
+      .receipt-date {
+        display: block !important;
+        float: none !important;
+        clear: both !important;
+        page-break-inside: avoid;
       }
-  
-      @media print {
-        body {
-          padding: 0;
-          max-width: 100%;
-        }
-        .icon-link, .mini-btn, .actions {
-          display: none !important;
-        }
-        .success-box {
-          border: 1px solid #000;
-          box-shadow: none;
-        }
+      .receipt-date {
+        margin-top: 8px !important;
       }
-    </style>
-  </head>
+    }
+  </style>
+</head>
 
-  <body>
-    <h1>
-      <a href="main" class="icon-link" title="返回主頁 / ホームへ戻る / Back to Home">
-        <img src="Dragon_God_4K.jpg" alt="龍神竜">
-      </a>
-      <span>龍神竜</span>
-    </h1>
-  
-    <div class="success-box">
-      <div class="checkmark" id="statusIcon">✔</div>
-      <h2 id="statusTitle">感謝你的支持！</h2>
-      <h2 id="statusTitle">ご支援ありがとうございます！</h2>
-      <h2 id="statusTitle">Thank you for your support!</h2>
-  
-      <div class="details" id="orderDetails">
-        <div class="detail-row">
-          <span class="detail-label">參考編號 / 参照番号 / Reference ID</span>
-          <div class="ref-row">
-            <span class="ref-code" id="displayRef">載入中 / 読込中 / Loading...</span>
-            <button type="button" class="mini-btn" id="copyRefBtn">複製 / コピー / Copy</button>
-          </div>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">贊助金額 / 金額 / Amount</span>
-          <span class="detail-value" id="displayAmount">載入中 / 読込中 / Loading...</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">支付方式 / お支払い方法 / Payment Method</span>
-          <span class="detail-value" id="displayMethod">載入中 / 読込中 / Loading...</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">留言 / メッセージ / Message</span>
-          <span class="detail-value" id="displayMessage">載入中 / 読込中 / Loading...</span>
+<body>
+  <h1>
+    <a href="official-website.html" class="icon-link" title="返回主頁 / ホームへ戻る / Back to Home">
+      <img src="https://yt3.googleusercontent.com/VIePHFUMCfRW7_0qHKYdd2YbP9gBGBBXnSD67wzkV855G7nJZvmPx7kmA5IvnQlP2T-afoDV=s160-c-k-c0x00ffffff-no-rj" alt="龍神竜">
+    </a>
+    <span>龍神竜</span>
+  </h1>
+
+  <div class="success-box">
+    <div class="checkmark" id="statusIcon">✔</div>
+    <h2 id="statusTitle">感謝你的支持！</h2>
+    <p class="subtitle" id="statusSubtitle">ご支援ありがとうございます！ / Thank you for your support!</p>
+    <p class="receipt-date" id="displayDateTime">載入中 / 読込中 / Loading...</p>
+
+    <div class="details" id="orderDetails">
+      <div class="detail-row">
+        <span class="detail-label">參考編號 / 参照番号 / Reference ID</span>
+        <div class="ref-row">
+          <span class="ref-code" id="displayRef">載入中 / 読込中 / Loading...</span>
+          <button type="button" class="mini-btn" id="copyRefBtn">複製 / コピー / Copy</button>
         </div>
       </div>
-  
-      <div class="actions">
-        <button type="button" class="button secondary" id="printBtn">
-          列印收據 / 領収書印刷 / Print Receipt
-        </button>
-        <a class="button" href="main">
-          返回主頁 / ホームへ戻る / Back to Home
-        </a>
+      <div class="detail-row">
+        <span class="detail-label">贊助者稱呼 / お名前 / Donor Name</span>
+        <span class="detail-value" id="displayDonorName">載入中 / 読込中 / Loading...</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">贊助金額 / 金額 / Amount</span>
+        <span class="detail-value" id="displayAmount">載入中 / 読込中 / Loading...</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">支付方式 / お支払い方法 / Payment Method</span>
+        <span class="detail-value" id="displayMethod">載入中 / 読込中 / Loading...</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">留言 / メッセージ / Message</span>
+        <span class="detail-value" id="displayMessage">載入中 / 読込中 / Loading...</span>
       </div>
     </div>
-  
-    <script>
-      const params = new URLSearchParams(window.location.search);
-      const sessionId = params.get("session_id");
-  
-      const methodMap = {
-        alipay: "Alipay HK",
-        paypal: "PayPal",
-        card: "信用卡 / Credit Card / 扣帳卡 / Debit Card"
-      };
-  
-      const generateRefId = () => {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
-        return `RJR-${y}${m}${d}-${rand}`;
-      };
-  
-      const refEl = document.getElementById("displayRef");
-      const amountEl = document.getElementById("displayAmount");
-      const methodEl = document.getElementById("displayMethod");
-      const messageEl = document.getElementById("displayMessage");
-      const statusIcon = document.getElementById("statusIcon");
-      const statusTitle = document.getElementById("statusTitle");
-      const statusSubtitle = document.getElementById("statusSubtitle");
-  
-      let currentRef = "";
-  
-      const renderReceipt = ({ ref, amount, method, message }) => {
-        currentRef = ref;
-        refEl.textContent = ref || "未提供 / N/A";
-        amountEl.textContent = amount || "未提供 / N/A";
-        methodEl.textContent = methodMap[method] || method || "未提供 / N/A";
-        messageEl.textContent = message || "（無留言 / なし / No message）";
-      };
-  
-      const renderUnverified = (msg) => {
-        statusIcon.textContent = "!";
-        statusIcon.style.color = "#c00";
-        statusTitle.textContent = "未能確認付款";
-        statusSubtitle.textContent = "決済を確認できませんでした / Payment could not be verified";
-        currentRef = sessionId || "";
-        refEl.textContent = sessionId || "未提供 / N/A";
-        amountEl.textContent = msg || "未能確認 / Unverified";
-        methodEl.textContent = "-";
-        messageEl.textContent = "-";
-      };
-  
-      if (sessionId) {
-        fetch(`/api/checkout-session?session_id=${encodeURIComponent(sessionId)}`)
-          .then(async res => {
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-              throw new Error(data.error || "未能確認 / Unverified");
-            }
-            return data;
-          })
-          .then(data => {
-            renderReceipt({
-              ref: data.ref || sessionId,
-              amount: data.amount,
-              method: data.method,
-              message: data.message
-            });
-          })
-          .catch(err => {
-            renderUnverified(err.message);
+
+    <div class="actions">
+      <button type="button" class="button secondary" id="printBtn">
+        列印收據 / 領収書印刷 / Print Receipt
+      </button>
+      <a class="button" href="official-website.html">
+        返回主頁 / ホームへ戻る / Back to Home
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session_id");
+
+    const methodMap = {
+      alipay: "Alipay HK",
+      paypal: "PayPal",
+      card: "信用卡 / Credit Card"
+    };
+
+    const generateRefId = () => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+      return `RJR-${y}${m}${d}-${rand}`;
+    };
+
+    const formatDateTime = (input) => {
+      const date = input ? new Date(input) : new Date();
+      if (Number.isNaN(date.getTime())) return "-";
+      return new Intl.DateTimeFormat("zh-HK", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(date);
+    };
+
+    const refEl = document.getElementById("displayRef");
+    const dateTimeEl = document.getElementById("displayDateTime");
+    const donorNameEl = document.getElementById("displayDonorName");
+    const amountEl = document.getElementById("displayAmount");
+    const methodEl = document.getElementById("displayMethod");
+    const messageEl = document.getElementById("displayMessage");
+    const statusIcon = document.getElementById("statusIcon");
+    const statusTitle = document.getElementById("statusTitle");
+    const statusSubtitle = document.getElementById("statusSubtitle");
+
+    let currentRef = "";
+
+    const renderReceipt = ({ ref, createdAt, donorName, amount, method, message }) => {
+      currentRef = ref;
+      refEl.textContent = ref || "未提供 / N/A";
+      dateTimeEl.textContent = `交易日期時間 / 取引日時：${formatDateTime(createdAt)}`;
+      donorNameEl.textContent = donorName || "匿名 / 匿名 / Anonymous";
+      amountEl.textContent = amount || "未提供 / N/A";
+      methodEl.textContent = methodMap[method] || method || "未提供 / N/A";
+      messageEl.textContent = message || "（無留言 / なし / No message）";
+    };
+
+    const renderUnverified = (msg) => {
+      statusIcon.textContent = "!";
+      statusIcon.style.color = "#c00";
+      statusTitle.textContent = "未能確認付款";
+      statusSubtitle.textContent = "決済を確認できませんでした / Payment could not be verified";
+      currentRef = sessionId || "";
+      refEl.textContent = sessionId || "未提供 / N/A";
+      dateTimeEl.textContent = `交易日期時間 / 取引日時：${formatDateTime()}`;
+      donorNameEl.textContent = "-";
+      amountEl.textContent = msg || "未能確認 / Unverified";
+      methodEl.textContent = "-";
+      messageEl.textContent = "-";
+    };
+
+    if (sessionId) {
+      fetch(`/api/checkout-session?session_id=${encodeURIComponent(sessionId)}`)
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || "未能確認 / Unverified");
+          }
+          return data;
+        })
+        .then(data => {
+          renderReceipt({
+            ref: data.ref || sessionId,
+            createdAt: data.createdAt || (data.created ? data.created * 1000 : null),
+            donorName: data.donorName,
+            amount: data.amount,
+            method: data.method,
+            message: data.message
           });
-      } else {
-        const fallbackRef = params.get("ref") || generateRefId();
-        renderReceipt({
-          ref: fallbackRef,
-          amount: params.get("amount"),
-          method: params.get("method"),
-          message: params.get("message")
+        })
+        .catch(err => {
+          renderUnverified(err.message);
         });
+    } else {
+      const fallbackRef = params.get("ref") || generateRefId();
+      renderReceipt({
+        ref: fallbackRef,
+        createdAt: params.get("createdAt"),
+        donorName: params.get("donorName"),
+        amount: params.get("amount"),
+        method: params.get("method"),
+        message: params.get("message")
+      });
+    }
+
+    const copyBtn = document.getElementById("copyRefBtn");
+    copyBtn.addEventListener("click", async () => {
+      if (!currentRef) return;
+      const originalText = copyBtn.textContent;
+      try {
+        await navigator.clipboard.writeText(currentRef);
+      } catch {
+        const temp = document.createElement("textarea");
+        temp.value = currentRef;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
       }
-  
-      const copyBtn = document.getElementById("copyRefBtn");
-      copyBtn.addEventListener("click", async () => {
-        if (!currentRef) return;
-        const originalText = copyBtn.textContent;
-        try {
-          await navigator.clipboard.writeText(currentRef);
-        } catch {
-          const temp = document.createElement("textarea");
-          temp.value = currentRef;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand("copy");
-          document.body.removeChild(temp);
-        }
-        copyBtn.textContent = "已複製 / コピー済 / Copied";
-        setTimeout(() => { copyBtn.textContent = originalText; }, 1800);
-      });
-  
-      document.getElementById("printBtn").addEventListener("click", () => {
-        window.print();
-      });
-    </script>
-  </body>
+      copyBtn.textContent = "已複製 / コピー済 / Copied";
+      setTimeout(() => { copyBtn.textContent = originalText; }, 1800);
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+  </script>
+</body>
 </html>
