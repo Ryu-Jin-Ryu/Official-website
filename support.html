@@ -1,0 +1,374 @@
+<html lang="zh-HK">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>支持我 / サポート / Support Me</title>
+    <style>
+      body {
+        font-family: "UD Digi Kyokasho NK-B", sans-serif;
+        background: #fff;
+        color: #000;
+        padding: 15px;
+        max-width: 600px;
+        margin: 0 auto;
+        box-sizing: border-box;
+      }
+
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .icon-link {
+        display: inline-block;
+        text-decoration: none;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+
+      .icon-link:hover {
+        transform: scale(1.08);
+        opacity: 0.9;
+      }
+
+      h1 img {
+        height: 60px;
+        width: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      label {
+        display: block;
+        margin-top: 18px;
+        font-weight: bold;
+      }
+
+      input, textarea, .custom-select-trigger {
+        font-family: "UD Digi Kyokasho NK-R", sans-serif;
+        width: 100%;
+        padding: 10px;
+        margin-top: 8px;
+        border-radius: 8px;
+        border: 2px solid #000;
+        font-size: 15px;
+        box-sizing: border-box;
+      }
+
+      .textarea-wrapper {
+        position: relative;
+      }
+
+      textarea {
+        height: 90px;
+        resize: vertical;
+      }
+
+      #counter {
+        position: absolute;
+        bottom: 8px;
+        right: 12px;
+        font-size: 12px;
+        color: #666;
+      }
+
+      .custom-select {
+        position: relative;
+        user-select: none;
+      }
+
+      .custom-select-trigger {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        background: #fff;
+      }
+
+      .custom-options {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 2px solid #000;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        display: none;
+        z-index: 10;
+      }
+
+      .custom-options.open {
+        display: block;
+      }
+
+      .custom-option {
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+      }
+
+      .custom-option:hover {
+        background-color: #f0f0f0;
+      }
+
+      .custom-option img, .custom-select-trigger img {
+        width: 28px;
+        height: auto;
+      }
+
+      .stripe-notice {
+        margin-top: 12px;
+        padding: 12px;
+        border: 2px solid #000;
+        border-radius: 8px;
+        background: #f9f9f9;
+        font-family: "UD Digi Kyokasho NK-R", sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      #status-msg {
+        margin-top: 12px;
+        font-family: "UD Digi Kyokasho NK-R", sans-serif;
+        font-size: 14px;
+        color: #c00;
+        min-height: 20px;
+      }
+
+      button {
+        font-family: "UD Digi Kyokasho NK-B", sans-serif;
+        width: 100%;
+        margin-top: 20px;
+        padding: 12px;
+        font-size: 16px;
+        background-color: gold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .error {
+        border-color: red !important;
+      }
+
+      .error-label::before {
+        content: "* ";
+        color: red;
+      }
+
+      @media (max-width: 480px) {
+        h1 {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>
+      <a href="official-website.html" class="icon-link" title="返回主頁 / ホームへ戻る / Back to Home">
+        <img src="https://yt3.googleusercontent.com/VIePHFUMCfRW7_0qHKYdd2YbP9gBGBBXnSD67wzkV855G7nJZvmPx7kmA5IvnQlP2T-afoDV=s160-c-k-c0x00ffffff-no-rj" alt="龍神竜" />
+      </a>
+      <span>龍神竜</span>
+    </h1>
+
+    <h2>支持我 / サポート / Support Me</h2>
+
+    <form id="supportForm">
+      <label for="amount">贊助金額 / 金額 / Amount</label>
+      <input type="text" id="amount" placeholder="輸入金額 / 金額を入力 / Enter amount" />
+
+      <label for="donorName">姓名 / お名前 / Name（選填 / 任意 / Optional）</label>
+      <input type="text" id="donorName" maxlength="80" placeholder="龍神竜 / Ryu Jin Ryu" />
+
+      <label for="donorEmail">電郵（接收收據用） / メール（領収書受信用） / Email (For Receipt)</label>
+      <input type="email" id="donorEmail" placeholder="name@example.com" />
+
+      <label for="message">請輸入留言（不多於 300 字） / メッセージを入力してください（300文字以内） / Please enter a message (within 300 words)</label>
+      <div class="textarea-wrapper">
+        <textarea id="message" maxlength="300" placeholder="輸入文字 / テキストを入力 / Enter a message"></textarea>
+        <div id="counter">0 / 300</div>
+      </div>
+
+      <label id="payment-label">請選擇支付方式 / お支払い方法 / Payment Method</label>
+      <div class="custom-select" id="paymentSelect">
+        <div class="custom-select-trigger">
+          <span id="selectedText">-- 請選擇 / 選択してください / Select --</span>
+        </div>
+        <div class="custom-options" id="customOptions">
+          <div class="custom-option" data-value="alipay" data-text="Alipay HK">
+            <img src="https://fps.hkicl.com.hk/files/page/180/AlipayHK_Vertical_2018_Print1.png" alt="Alipay HK" />
+            <span>Alipay HK</span>
+          </div>
+          <div class="custom-option" data-value="paypal" data-text="PayPal">
+            <img src="https://img.icons8.com/color/48/paypal.png" alt="PayPal" />
+            <span>PayPal</span>
+          </div>
+          <div class="custom-option" data-value="card" data-text="信用卡 / Credit Card / 扣帳卡 / Debit Card">
+            <img src="https://img.icons8.com/?size=100&id=f6f4NTIAYAPC&format=png&color=000000" alt="Credit Card" />
+            <span>信用卡 / Credit Card / 扣帳卡 / Debit Card</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="stripe-info" class="stripe-notice" style="display: none;">
+        提交後將跳轉至 Stripe 安全付款頁面填寫卡號、到期日、安全碼及持卡人姓名。<br />
+        送信後、Stripe の安全な決済ページへ移動します。<br />
+        You will be redirected to Stripe Checkout to enter your card details securely.
+      </div>
+
+      <div id="status-msg" role="alert"></div>
+
+      <button type="submit" id="submitBtn">提交 / 送信 / Submit</button>
+    </form>
+
+    <script>
+      const markError = (inputId, labelSelector, hasError) => {
+        const input = inputId ? document.getElementById(inputId) : null;
+        const label = document.querySelector(labelSelector);
+        if (input) input.classList.toggle("error", hasError);
+        if (label) label.classList.toggle("error-label", hasError);
+      };
+
+      const form = document.getElementById("supportForm");
+      const amountInput = document.getElementById("amount");
+      const donorNameInput = document.getElementById("donorName");
+      const donorEmailInput = document.getElementById("donorEmail");
+      const messageInput = document.getElementById("message");
+      const counter = document.getElementById("counter");
+      const paymentSelect = document.getElementById("paymentSelect");
+      const trigger = paymentSelect.querySelector(".custom-select-trigger");
+      const options = paymentSelect.querySelector(".custom-options");
+      const selectedText = document.getElementById("selectedText");
+      const stripeInfo = document.getElementById("stripe-info");
+      const statusMsg = document.getElementById("status-msg");
+      const submitBtn = document.getElementById("submitBtn");
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("canceled") === "1") {
+        statusMsg.textContent = "已取消付款 / 決済がキャンセルされました / Payment canceled.";
+      }
+
+      amountInput.addEventListener("input", e => {
+        let val = e.target.value.replace("HKD $ ", "");
+        if (val === ".") val = "0.";
+        val = val.replace(/[^\d.]/g, "");
+        const parts = val.split(".");
+        if (parts.length > 2) val = parts[0] + "." + parts.slice(1).join("");
+        if (parts.length === 2 && parts[1].length > 2) val = parts[0] + "." + parts[1].substring(0, 2);
+        e.target.value = val !== "" ? "HKD $ " + val : "";
+        checkAmount();
+      });
+
+      const checkAmount = () => {
+        const val = amountInput.value.replace("HKD $ ", "").trim();
+        const isValid = val !== "" && val !== "." && !isNaN(val) && parseFloat(val) >= 1 && /^\d+(\.\d{0,2})?$/.test(val);
+        markError("amount", "label[for='amount']", !isValid);
+        return isValid;
+      };
+
+      const checkEmail = () => {
+        const val = donorEmailInput.value.trim();
+        if (val === "") {
+          markError("donorEmail", "label[for='donorEmail']", false);
+          return true;
+        }
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+        markError("donorEmail", "label[for='donorEmail']", !isValid);
+        return isValid;
+      };
+
+      donorEmailInput.addEventListener("input", checkEmail);
+
+      messageInput.addEventListener("input", () => {
+        counter.textContent = `${messageInput.value.length} / 300`;
+      });
+
+      trigger.addEventListener("click", () => options.classList.toggle("open"));
+
+      document.addEventListener("click", e => {
+        if (!paymentSelect.contains(e.target)) options.classList.remove("open");
+      });
+
+      paymentSelect.querySelectorAll(".custom-option").forEach(opt => {
+        opt.addEventListener("click", () => {
+          const text = opt.dataset.text;
+          const val = opt.dataset.value;
+          const imgUrl = opt.querySelector("img").src;
+
+          selectedText.innerHTML = `<img src="${imgUrl}" style="width:20px; margin-right:8px; vertical-align:middle;"> ${text}`;
+          paymentSelect.dataset.selected = val;
+          options.classList.remove("open");
+          stripeInfo.style.display = val === "card" ? "block" : "none";
+          checkPayment();
+        });
+      });
+
+      const checkPayment = () => {
+        const selected = paymentSelect.dataset.selected;
+        markError(null, "#payment-label", !selected);
+        return !!selected;
+      };
+
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        statusMsg.textContent = "";
+
+        const amountValid = checkAmount();
+        const emailValid = checkEmail();
+        const paymentValid = checkPayment();
+        if (!amountValid || !emailValid || !paymentValid) {
+          statusMsg.textContent = "請檢查金額、電郵格式或支付方式 / 金額・メール・支払い方法を確認してください / Please check amount, email, or payment method.";
+          return;
+        }
+
+        const rawAmount = amountInput.value.replace("HKD $ ", "").trim();
+        const donorName = donorNameInput.value.trim();
+        const donorEmail = donorEmailInput.value.trim();
+        const method = paymentSelect.dataset.selected;
+        const message = messageInput.value.trim();
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "處理中 / 処理中 / Processing...";
+
+        try {
+          const res = await fetch("/api/create-checkout-session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ amount: rawAmount, donorName, donorEmail, method, message })
+          });
+
+          const data = await res.json();
+          if (res.ok && data.url) {
+            window.location.href = data.url;
+          } else {
+            statusMsg.textContent = data.error || "建立付款工作階段失敗 / Checkout error";
+            submitBtn.disabled = false;
+            submitBtn.textContent = "提交 / 送信 / Submit";
+          }
+        } catch {
+          statusMsg.textContent = "無法連接伺服器 / サーバーに接続できません / Network error";
+          submitBtn.disabled = false;
+          submitBtn.textContent = "提交 / 送信 / Submit";
+        }
+      });
+
+      form.addEventListener("keydown", e => {
+        if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") e.preventDefault();
+      });
+    </script>
+  </body>
+</html>
