@@ -14,10 +14,6 @@
         box-sizing: border-box;
       }
   
-      h1, h2 {
-        font-family: "UD Digi Kyokasho NK-B", sans-serif;
-      }
-  
       h1 {
         display: flex;
         align-items: center;
@@ -66,7 +62,6 @@
       }
   
       .subtitle {
-        font-family: "UD Digi Kyokasho NK-B", sans-serif;
         color: #444;
         font-size: 16px;
         margin: 4px 0;
@@ -98,7 +93,6 @@
       }
   
       .detail-label {
-        font-family: "UD Digi Kyokasho NK-B", sans-serif;
         font-size: 13px;
         color: #555;
         display: block;
@@ -188,9 +182,6 @@
           font-family: "UD Digi Kyokasho NK-R", sans-serif;
           padding: 0;
           max-width: 100%;
-        }
-        h1, h2, .subtitle, .receipt-date, .detail-label {
-          font-family: "UD Digi Kyokasho NK-B", sans-serif;
         }
         .icon-link, .mini-btn, .actions {
           display: none !important;
@@ -319,7 +310,7 @@
         donorNameEl.textContent = donorName || "匿名 / 匿名 / Anonymous";
         amountEl.textContent = amount || "未提供 / N/A";
         methodEl.textContent = methodMap[method] || method || "未提供 / N/A";
-        messageEl.textContent = message || "（無留言 / なし / No message）";
+        messageEl.textContent = message || "無留言 / なし / No message";
       };
   
       const renderUnverified = (msg) => {
