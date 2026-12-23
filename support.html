@@ -2,7 +2,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>支持我 / サポート / Support Me</title>
+    <title>龍神竜 – 支持我 / サポート / Support Me</title>
     <style>
       body {
         font-family: "UD Digi Kyokasho NK-B", sans-serif;
@@ -234,8 +234,14 @@
 
     <h2>支持我 / サポート / Support Me</h2>
 
-    <form>
-      <label for="amount">贊助金額 / 金額 / Amount</label>
+    <form novalidate>
+      <label for="nickname">匿稱 / ニックネーム / Nickname（選填 / 任意 / Optional）</label>
+      <input type="text" id="nickname" maxlength="60" placeholder="留空即顯示為匿名 / 空欄は匿名 / Leave blank for Anonymous" autocomplete="nickname" />
+
+      <label for="email">電郵 / メール / Email *</label>
+      <input type="email" id="email" placeholder="example@domain.com" autocomplete="email" required />
+
+      <label for="amount">贊助金額 / 金額 / Amount *</label>
       <input type="text" id="amount" placeholder="輸入金額 / 金額を入力 / Enter amount" />
 
       <label for="message">請輸入留言（不多於 300 字） / メッセージを入力してください（300文字以内） / Please enter a message (within 300 words)</label>
@@ -244,7 +250,7 @@
         <div id="counter">0 / 300</div>
       </div>
 
-      <label id="payment-label">請選擇支付方式 / お支払い方法 / Payment Method</label>
+      <label id="payment-label">請選擇支付方式 / お支払い方法 / Payment Method *</label>
       <div class="custom-select" id="paymentSelect">
         <div class="custom-select-trigger">
           <span id="selectedText">-- 請選擇 / 選択してください / Select --</span>
@@ -299,6 +305,8 @@
         if (label) label.classList.toggle("error-label", hasError);
       };
 
+      const nicknameInput = document.getElementById("nickname");
+      const emailInput = document.getElementById("email");
       const amountInput = document.getElementById("amount");
       const messageInput = document.getElementById("message");
       const counter = document.getElementById("counter");
@@ -314,6 +322,15 @@
       const cvvInput = document.getElementById("security-code");
       const cardHolderInput = document.getElementById("card-holder");
       const cardHolderHint = document.getElementById("card-holder-hint");
+
+      const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const checkEmail = () => {
+        const val = emailInput.value.trim();
+        const isValid = val !== "" && EMAIL_REGEX.test(val);
+        markError("email", "label[for='email']", !isValid);
+        return isValid;
+      };
+      emailInput.addEventListener("input", checkEmail);
 
       amountInput.addEventListener("input", e => {
         let val = e.target.value.replace("HKD $ ", "");
@@ -472,13 +489,15 @@
       document.querySelector("form").addEventListener("submit", e => {
         e.preventDefault();
 
-        let valid = checkAmount() && checkPayment();
+        let valid = checkEmail() && checkAmount() && checkPayment();
         if (cardInfo.style.display !== "none") {
           valid = valid && checkCardNumber() && checkExpiry() && checkSecurityCode() && checkCardHolder();
         }
 
         if (valid) {
           const query = new URLSearchParams({
+            donorName: nicknameInput.value.trim(),
+            email: emailInput.value.trim(),
             amount: amountInput.value.trim(),
             method: paymentSelect.dataset.selected,
             message: messageInput.value.trim()
