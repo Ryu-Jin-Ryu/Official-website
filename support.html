@@ -168,7 +168,6 @@
         height: auto;
       }
 
-      /* 信用卡欄位展開／收合動畫 */
       #card-info {
         max-height: 0;
         opacity: 0;
@@ -195,11 +194,12 @@
       #card-type-icon {
         position: absolute;
         left: 10px;
-        top: 50%;
-        transform: translateY(-50%);
+        top: 15px;
         width: 32px;
         height: auto;
         display: none;
+        pointer-events: none;
+        z-index: 2;
       }
 
       #card-number {
@@ -407,7 +407,6 @@
         options.classList.toggle("open");
       });
 
-      // 點擊選單外部時自動收合
       document.addEventListener("click", e => {
         if (!paymentSelect.contains(e.target)) {
           paymentSelect.classList.remove("open");
