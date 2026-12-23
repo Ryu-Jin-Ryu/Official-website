@@ -56,7 +56,8 @@
       }
 
       input,
-      select {
+      select,
+      textarea {
         font-family: "UD Digi Kyokasho NK-R", sans-serif;
         padding: 10px 12px;
         border: 2px solid #000;
@@ -183,6 +184,40 @@
         background: #e8f8ee;
       }
 
+      .csv-panel {
+        margin-top: 16px;
+        border: 2px solid #000;
+        border-radius: 10px;
+        padding: 14px;
+        background: #fafafa;
+      }
+
+      .csv-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+
+      .csv-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      #csvOutput {
+        width: 100%;
+        min-height: 220px;
+        font-family: monospace;
+        font-size: 12px;
+        line-height: 1.45;
+        white-space: pre;
+        overflow: auto;
+        resize: vertical;
+      }
+
       .hidden {
         display: none;
       }
@@ -217,13 +252,14 @@
           <option value="test_pending">test_pending（測試）</option>
         </select>
         <button type="button" class="btn secondary" id="refreshBtn">重新整理</button>
-        <button type="button" class="btn" id="exportBtn">下載 supports.csv</button>
+        <button type="button" class="btn" id="toggleCsvBtn">顯示 CSV</button>
       </div>
 
       <div class="stats" id="statsBar">
         <span class="stat-pill" id="statCount">筆數：0</span>
         <span class="stat-pill" id="statPaid">已付款：0</span>
-        <span class="stat-pill" id="statTotal">總金額：HKD $ 0.00</span>
+        <span class="stat-pill" id="statTotal">已付總額：HKD $ 0.00</span>
+        <span class="stat-pill" id="statExpiry">Token 有效至：-</span>
       </div>
 
       <div class="table-wrap">
@@ -243,11 +279,23 @@
           <tbody id="recordsBody"></tbody>
         </table>
       </div>
+
+      <div class="csv-panel hidden" id="csvPanel">
+        <div class="csv-header">
+          <strong>supports.csv 內容預覽</strong>
+          <div class="csv-actions">
+            <button type="button" class="btn secondary" id="copyCsvBtn">複製 CSV</button>
+            <button type="button" class="btn secondary" id="closeCsvBtn">收起</button>
+          </div>
+        </div>
+        <textarea id="csvOutput" readonly></textarea>
+      </div>
+
       <div class="error-msg" id="dashError"></div>
     </div>
 
     <script>
-      const STORAGE_KEY = "rjr_admin_key";
+      const SESSION_KEY = "rjr_admin_session";
       const loginPanel = document.getElementById("loginPanel");
       const dashboardPanel = document.getElementById("dashboardPanel");
       const logoutBtn = document.getElementById("logoutBtn");
@@ -257,31 +305,88 @@
       const searchInput = document.getElementById("searchInput");
       const statusSelect = document.getElementById("statusSelect");
       const refreshBtn = document.getElementById("refreshBtn");
-      const exportBtn = document.getElementById("exportBtn");
+      const toggleCsvBtn = document.getElementById("toggleCsvBtn");
+      const csvPanel = document.getElementById("csvPanel");
+      const csvOutput = document.getElementById("csvOutput");
+      const copyCsvBtn = document.getElementById("copyCsvBtn");
+      const closeCsvBtn = document.getElementById("closeCsvBtn");
       const recordsBody = document.getElementById("recordsBody");
       const dashError = document.getElementById("dashError");
+      const statExpiry = document.getElementById("statExpiry");
 
-      const getKey = () => sessionStorage.getItem(STORAGE_KEY) || "";
-      const setKey = (k) => sessionStorage.setItem(STORAGE_KEY, k);
-      const clearKey = () => sessionStorage.removeItem(STORAGE_KEY);
+      let currentRows = [];
 
-      const showDashboard = () => {
+      const getSession = () => {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          const expMs = Date.parse(parsed?.expiresAt || "");
+          if (!parsed?.token || !Number.isFinite(expMs) || expMs <= Date.now()) {
+            sessionStorage.removeItem(SESSION_KEY);
+            return null;
+          }
+          return parsed;
+        } catch {
+          sessionStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+      };
+
+      const setSession = (session) => {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      };
+
+      const clearSession = () => {
+        sessionStorage.removeItem(SESSION_KEY);
+      };
+
+      const showDashboard = (expiresAt) => {
         loginPanel.classList.add("hidden");
         dashboardPanel.classList.remove("hidden");
         logoutBtn.classList.remove("hidden");
+        statExpiry.textContent = `Token 有效至：${new Date(expiresAt).toLocaleString("zh-HK")}`;
       };
 
       const showLogin = (msg = "") => {
-        clearKey();
+        clearSession();
         dashboardPanel.classList.add("hidden");
         logoutBtn.classList.add("hidden");
+        csvPanel.classList.add("hidden");
+        toggleCsvBtn.textContent = "顯示 CSV";
         loginPanel.classList.remove("hidden");
         loginError.textContent = msg;
+      };
+
+      const authHeaders = () => {
+        const session = getSession();
+        if (!session) return null;
+        return { Authorization: `Bearer ${session.token}` };
       };
 
       const parseAmountNum = (str) => {
         const m = String(str || "").match(/[\d.]+/);
         return m ? Number.parseFloat(m[0]) || 0 : 0;
+      };
+
+      const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+      const rowsToCsv = (rows) => {
+        const headers = [
+          "id", "ref", "session_id", "status", "nickname",
+          "email", "amount", "method", "message", "created_at", "updated_at"
+        ];
+        const lines = [
+          headers.join(","),
+          ...rows.map((r) => headers.map((h) => csvEscape(r[h])).join(","))
+        ];
+        return lines.join("\r\n");
+      };
+
+      const refreshCsvPreview = () => {
+        if (!csvPanel.classList.contains("hidden")) {
+          csvOutput.value = rowsToCsv(currentRows);
+        }
       };
 
       const renderStats = (rows) => {
@@ -312,7 +417,6 @@
             if (className) td.className = className;
             td.textContent = text ?? "";
             tr.appendChild(td);
-            return td;
           };
 
           addCell(r.ref || r.session_id, "mono");
@@ -336,8 +440,8 @@
       };
 
       const loadSupports = async () => {
-        const key = getKey();
-        if (!key) return showLogin();
+        const headers = authHeaders();
+        if (!headers) return showLogin("登入已過期，請重新輸入");
 
         dashError.textContent = "";
         const qs = new URLSearchParams({
@@ -346,18 +450,17 @@
         });
 
         try {
-          const res = await fetch(`/api/admin/supports?${qs.toString()}`, {
-            headers: { "x-admin-key": key }
-          });
+          const res = await fetch(`/api/admin/supports?${qs.toString()}`, { headers });
           if (res.status === 401) {
-            return showLogin("金鑰無效或已過期，請重新輸入");
+            return showLogin("Token 無效或已過期，請重新登入");
           }
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "讀取失敗");
 
-          const rows = data.records || [];
-          renderStats(rows);
-          renderRows(rows);
+          currentRows = data.records || [];
+          renderStats(currentRows);
+          renderRows(currentRows);
+          refreshCsvPreview();
         } catch (err) {
           dashError.textContent = err.message || "載入資料時發生錯誤";
         }
@@ -375,20 +478,28 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ key })
           });
-          if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.token || !data.expiresAt) {
             loginError.textContent = "ADMIN_KEY 錯誤";
             return;
           }
-          setKey(key);
+          setSession({ token: data.token, expiresAt: data.expiresAt });
           adminKeyInput.value = "";
-          showDashboard();
+          showDashboard(data.expiresAt);
           await loadSupports();
         } catch {
           loginError.textContent = "無法連線至後台伺服器";
         }
       });
 
-      logoutBtn.addEventListener("click", () => showLogin());
+      logoutBtn.addEventListener("click", async () => {
+        const headers = authHeaders();
+        if (headers) {
+          await fetch("/api/admin/logout", { method: "POST", headers }).catch(() => {});
+        }
+        showLogin();
+      });
+
       refreshBtn.addEventListener("click", loadSupports);
       statusSelect.addEventListener("change", loadSupports);
 
@@ -398,34 +509,53 @@
         searchTimer = setTimeout(loadSupports, 250);
       });
 
-      exportBtn.addEventListener("click", async () => {
-        const key = getKey();
-        if (!key) return showLogin();
+      toggleCsvBtn.addEventListener("click", async () => {
+        const headers = authHeaders();
+        if (!headers) return showLogin("登入已過期，請重新登入");
+
+        const willShow = csvPanel.classList.contains("hidden");
+        if (!willShow) {
+          csvPanel.classList.add("hidden");
+          toggleCsvBtn.textContent = "顯示 CSV";
+          return;
+        }
 
         dashError.textContent = "";
         try {
-          const res = await fetch("/api/admin/export.csv", {
-            headers: { "x-admin-key": key }
-          });
-          if (res.status === 401) return showLogin("金鑰無效，請重新登入");
-          if (!res.ok) throw new Error("匯出失敗");
+          const res = await fetch("/api/admin/export.csv", { headers });
+          if (res.status === 401) return showLogin("Token 無效或已過期，請重新登入");
+          if (!res.ok) throw new Error("載入 CSV 失敗");
 
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "supports.csv";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
+          const text = await res.text();
+          csvOutput.value = text.replace(/^\uFEFF/, "");
+          csvPanel.classList.remove("hidden");
+          toggleCsvBtn.textContent = "隱藏 CSV";
         } catch (err) {
-          dashError.textContent = err.message || "下載 CSV 失敗";
+          dashError.textContent = err.message || "載入 CSV 失敗";
         }
       });
 
-      if (getKey()) {
-        showDashboard();
+      closeCsvBtn.addEventListener("click", () => {
+        csvPanel.classList.add("hidden");
+        toggleCsvBtn.textContent = "顯示 CSV";
+      });
+
+      copyCsvBtn.addEventListener("click", async () => {
+        if (!csvOutput.value) return;
+        const orig = copyCsvBtn.textContent;
+        try {
+          await navigator.clipboard.writeText(csvOutput.value);
+        } catch {
+          csvOutput.select();
+          document.execCommand("copy");
+        }
+        copyCsvBtn.textContent = "已複製";
+        setTimeout(() => { copyCsvBtn.textContent = orig; }, 1500);
+      });
+
+      const initialSession = getSession();
+      if (initialSession) {
+        showDashboard(initialSession.expiresAt);
         loadSupports();
       }
     </script>
