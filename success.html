@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="zh-HK">
   <head>
     <meta charset="UTF-8" />
@@ -57,7 +58,6 @@
       }
 
       .receipt-date {
-        font-family: "UD Digi Kyokasho NK-B", sans-serif;
         display: block;
         margin: 12px 0 0;
         color: #333;
@@ -185,12 +185,10 @@
         .actions {
           display: none !important;
         }
-        .success-box {
-          border: 1px solid #000;
-          box-shadow: none;
-        }
+        .success-box,
         .details {
           border: 1px solid #000;
+          box-shadow: none;
         }
         #statusTitle,
         #statusSubtitleJa,
@@ -222,7 +220,7 @@
       <h2 id="statusSubtitleEn">Thank you for your support!</h2>
       <p class="receipt-date" id="displayDateTime">載入中 / 読込中 / Loading...</p>
 
-      <div class="details" id="orderDetails">
+      <div class="details">
         <div class="detail-row">
           <span class="detail-label">參考編號 / 参照番号 / Reference ID</span>
           <div class="ref-row">
@@ -297,7 +295,6 @@
       const amountEl = document.getElementById("displayAmount");
       const methodEl = document.getElementById("displayMethod");
       const messageEl = document.getElementById("displayMessage");
-      const statusIcon = document.getElementById("statusIcon");
       const statusTitle = document.getElementById("statusTitle");
       const statusSubtitleJa = document.getElementById("statusSubtitleJa");
       const statusSubtitleEn = document.getElementById("statusSubtitleEn");
@@ -315,10 +312,6 @@
       };
 
       const renderUnverified = (msg) => {
-        if (statusIcon) {
-          statusIcon.textContent = "!";
-          statusIcon.style.color = "#c00";
-        }
         statusTitle.textContent = "未能確認付款";
         statusSubtitleJa.textContent = "決済を確認できませんでした";
         statusSubtitleEn.textContent = "Payment could not be verified";
@@ -335,9 +328,7 @@
         fetch(`/api/checkout-session?session_id=${encodeURIComponent(sessionId)}`)
           .then(async res => {
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-              throw new Error(data.error || "未能確認 / Unverified");
-            }
+            if (!res.ok) throw new Error(data.error || "未能確認 / Unverified");
             return data;
           })
           .then(data => {
@@ -350,13 +341,10 @@
               message: data.message
             });
           })
-          .catch(err => {
-            renderUnverified(err.message);
-          });
+          .catch(err => renderUnverified(err.message));
       } else {
-        const fallbackRef = params.get("ref") || generateRefId();
         renderReceipt({
-          ref: fallbackRef,
+          ref: params.get("ref") || generateRefId(),
           createdAt: params.get("createdAt"),
           nickname: params.get("nickname"),
           amount: params.get("amount"),
