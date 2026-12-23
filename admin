@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>龍神竜 – 後台管理 / Admin</title>
+    <style>
+      body {
+        font-family: "UD Digi Kyokasho NK-B", sans-serif;
+        background: #fff;
+        color: #000;
+        padding: 15px;
+        max-width: 1080px;
+        margin: 0 auto;
+        box-sizing: border-box;
+      }
+
+      h1 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 24px;
+        margin-bottom: 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .brand img {
+        height: 54px;
+        width: 54px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .box {
+        border: 2px solid #000;
+        border-radius: 10px;
+        padding: 18px;
+        background: #fff;
+      }
+
+      .login-box {
+        max-width: 420px;
+        margin: 40px auto;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+
+      input,
+      select {
+        font-family: "UD Digi Kyokasho NK-R", sans-serif;
+        padding: 10px 12px;
+        border: 2px solid #000;
+        border-radius: 10px;
+        font-size: 14px;
+        background: #fff;
+        color: #000;
+        box-sizing: border-box;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      .toolbar input {
+        flex: 1;
+        min-width: 220px;
+      }
+
+      .stats {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+        font-family: "UD Digi Kyokasho NK-R", sans-serif;
+        font-size: 14px;
+      }
+
+      .stat-pill {
+        border: 2px solid #000;
+        border-radius: 10px;
+        padding: 6px 12px;
+        background: #f9f9f9;
+      }
+
+      .btn {
+        font-family: "UD Digi Kyokasho NK-B", sans-serif;
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 2px solid #000;
+        background: gold;
+        color: #000;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+
+      .btn:hover {
+        background: #ffd700;
+      }
+
+      .btn.secondary {
+        background: #fff;
+      }
+
+      .btn.secondary:hover {
+        background: #f0f0f0;
+      }
+
+      .error-msg {
+        color: #c00;
+        font-family: "UD Digi Kyokasho NK-R", sans-serif;
+        font-size: 13px;
+        margin-top: 8px;
+        min-height: 18px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 2px solid #000;
+        border-radius: 10px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: "UD Digi Kyokasho NK-R", sans-serif;
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        font-family: "UD Digi Kyokasho NK-B", sans-serif;
+        background: #f5f5f5;
+        border-bottom: 2px solid #000;
+        white-space: nowrap;
+      }
+
+      .mono {
+        font-family: monospace;
+        white-space: nowrap;
+      }
+
+      .msg-cell {
+        max-width: 260px;
+        word-break: break-word;
+        white-space: pre-wrap;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        border: 1px solid #000;
+        font-size: 12px;
+        background: #fff;
+      }
+
+      .badge.paid {
+        background: #e8f8ee;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>
+      <span class="brand">
+        <a href="main"><img src="Dragon_God_4K.jpg" alt="龍神竜" /></a>
+        <span>龍神竜 – 贊助紀錄後台</span>
+      </span>
+      <button type="button" class="btn secondary hidden" id="logoutBtn">登出 / Logout</button>
+    </h1>
+
+    <div class="box login-box" id="loginPanel">
+      <form id="loginForm">
+        <label for="adminKeyInput">管理員金鑰 (ADMIN_KEY)</label>
+        <input type="password" id="adminKeyInput" placeholder="輸入 ADMIN_KEY" required autocomplete="current-password" />
+        <button type="submit" class="btn" style="width: 100%; margin-top: 14px;">登入後台</button>
+        <div class="error-msg" id="loginError"></div>
+      </form>
+    </div>
+
+    <div class="box hidden" id="dashboardPanel">
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="搜尋編號 / 匿稱 / Email / 留言..." />
+        <select id="statusSelect">
+          <option value="">全部狀態</option>
+          <option value="paid">paid（已付款）</option>
+          <option value="created">created（已建立）</option>
+          <option value="test_pending">test_pending（測試）</option>
+        </select>
+        <button type="button" class="btn secondary" id="refreshBtn">重新整理</button>
+        <button type="button" class="btn" id="exportBtn">下載 supports.csv</button>
+      </div>
+
+      <div class="stats" id="statsBar">
+        <span class="stat-pill" id="statCount">筆數：0</span>
+        <span class="stat-pill" id="statPaid">已付款：0</span>
+        <span class="stat-pill" id="statTotal">總金額：HKD $ 0.00</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>編號 (ref)</th>
+              <th>狀態</th>
+              <th>匿稱</th>
+              <th>Email</th>
+              <th>金額</th>
+              <th>方式</th>
+              <th>留言</th>
+              <th>建立時間</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+      <div class="error-msg" id="dashError"></div>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "rjr_admin_key";
+      const loginPanel = document.getElementById("loginPanel");
+      const dashboardPanel = document.getElementById("dashboardPanel");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const loginForm = document.getElementById("loginForm");
+      const adminKeyInput = document.getElementById("adminKeyInput");
+      const loginError = document.getElementById("loginError");
+      const searchInput = document.getElementById("searchInput");
+      const statusSelect = document.getElementById("statusSelect");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const exportBtn = document.getElementById("exportBtn");
+      const recordsBody = document.getElementById("recordsBody");
+      const dashError = document.getElementById("dashError");
+
+      const getKey = () => sessionStorage.getItem(STORAGE_KEY) || "";
+      const setKey = (k) => sessionStorage.setItem(STORAGE_KEY, k);
+      const clearKey = () => sessionStorage.removeItem(STORAGE_KEY);
+
+      const showDashboard = () => {
+        loginPanel.classList.add("hidden");
+        dashboardPanel.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+      };
+
+      const showLogin = (msg = "") => {
+        clearKey();
+        dashboardPanel.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        loginPanel.classList.remove("hidden");
+        loginError.textContent = msg;
+      };
+
+      const parseAmountNum = (str) => {
+        const m = String(str || "").match(/[\d.]+/);
+        return m ? Number.parseFloat(m[0]) || 0 : 0;
+      };
+
+      const renderStats = (rows) => {
+        const paidRows = rows.filter((r) => r.status === "paid");
+        const total = paidRows.reduce((sum, r) => sum + parseAmountNum(r.amount), 0);
+        document.getElementById("statCount").textContent = `筆數：${rows.length}`;
+        document.getElementById("statPaid").textContent = `已付款：${paidRows.length}`;
+        document.getElementById("statTotal").textContent = `已付總額：HKD $ ${total.toFixed(2)}`;
+      };
+
+      const renderRows = (rows) => {
+        recordsBody.innerHTML = "";
+        if (!rows.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 8;
+          td.textContent = "目前沒有符合條件的紀錄";
+          tr.appendChild(td);
+          recordsBody.appendChild(tr);
+          return;
+        }
+
+        for (const r of rows) {
+          const tr = document.createElement("tr");
+
+          const addCell = (text, className = "") => {
+            const td = document.createElement("td");
+            if (className) td.className = className;
+            td.textContent = text ?? "";
+            tr.appendChild(td);
+            return td;
+          };
+
+          addCell(r.ref || r.session_id, "mono");
+
+          const statusTd = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = `badge ${r.status === "paid" ? "paid" : ""}`;
+          badge.textContent = r.status || "-";
+          statusTd.appendChild(badge);
+          tr.appendChild(statusTd);
+
+          addCell(r.nickname || "匿名");
+          addCell(r.email || "-");
+          addCell(r.amount || "-", "mono");
+          addCell(r.method || "-");
+          addCell(r.message || "-", "msg-cell");
+          addCell(r.created_at ? new Date(r.created_at).toLocaleString("zh-HK") : "-", "mono");
+
+          recordsBody.appendChild(tr);
+        }
+      };
+
+      const loadSupports = async () => {
+        const key = getKey();
+        if (!key) return showLogin();
+
+        dashError.textContent = "";
+        const qs = new URLSearchParams({
+          q: searchInput.value.trim(),
+          status: statusSelect.value
+        });
+
+        try {
+          const res = await fetch(`/api/admin/supports?${qs.toString()}`, {
+            headers: { "x-admin-key": key }
+          });
+          if (res.status === 401) {
+            return showLogin("金鑰無效或已過期，請重新輸入");
+          }
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "讀取失敗");
+
+          const rows = data.records || [];
+          renderStats(rows);
+          renderRows(rows);
+        } catch (err) {
+          dashError.textContent = err.message || "載入資料時發生錯誤";
+        }
+      };
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginError.textContent = "";
+        const key = adminKeyInput.value.trim();
+        if (!key) return;
+
+        try {
+          const res = await fetch("/api/admin/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key })
+          });
+          if (!res.ok) {
+            loginError.textContent = "ADMIN_KEY 錯誤";
+            return;
+          }
+          setKey(key);
+          adminKeyInput.value = "";
+          showDashboard();
+          await loadSupports();
+        } catch {
+          loginError.textContent = "無法連線至後台伺服器";
+        }
+      });
+
+      logoutBtn.addEventListener("click", () => showLogin());
+      refreshBtn.addEventListener("click", loadSupports);
+      statusSelect.addEventListener("change", loadSupports);
+
+      let searchTimer;
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadSupports, 250);
+      });
+
+      exportBtn.addEventListener("click", async () => {
+        const key = getKey();
+        if (!key) return showLogin();
+
+        dashError.textContent = "";
+        try {
+          const res = await fetch("/api/admin/export.csv", {
+            headers: { "x-admin-key": key }
+          });
+          if (res.status === 401) return showLogin("金鑰無效，請重新登入");
+          if (!res.ok) throw new Error("匯出失敗");
+
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "supports.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          dashError.textContent = err.message || "下載 CSV 失敗";
+        }
+      });
+
+      if (getKey()) {
+        showDashboard();
+        loadSupports();
+      }
+    </script>
+  </body>
+</html>
