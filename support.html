@@ -480,4 +480,15 @@
           const query = new URLSearchParams({
             amount: amountInput.value.trim(),
             method: paymentSelect.dataset.selected,
-            message: messageInput
+            message: messageInput.value.trim()
+          });
+          window.location.href = `success?${query.toString()}`;
+        }
+      });
+
+      document.querySelector("form").addEventListener("keydown", e => {
+        if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") e.preventDefault();
+      });
+    </script>
+  </body>
+</html>
