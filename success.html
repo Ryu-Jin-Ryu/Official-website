@@ -2,7 +2,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>感謝支持 / ご支援ありがとうございます / Thank You</title>
+    <title>龍神竜 – 感謝支持 / ご支援ありがとうございます / Thank You</title>
     <style>
       body {
         font-family: "UD Digi Kyokasho NK-B", sans-serif;
@@ -231,8 +231,8 @@
           </div>
         </div>
         <div class="detail-row">
-          <span class="detail-label">贊助者稱呼 / お名前 / Donor Name</span>
-          <span class="detail-value" id="displayDonorName">載入中 / 読込中 / Loading...</span>
+          <span class="detail-label">匿稱 / お名前 / Nickname</span>
+          <span class="detail-value" id="displayNickname">載入中 / 読込中 / Loading...</span>
         </div>
         <div class="detail-row">
           <span class="detail-label">贊助金額 / 金額 / Amount</span>
@@ -293,7 +293,7 @@
 
       const refEl = document.getElementById("displayRef");
       const dateTimeEl = document.getElementById("displayDateTime");
-      const donorNameEl = document.getElementById("displayDonorName");
+      const nicknameEl = document.getElementById("displayNickname");
       const amountEl = document.getElementById("displayAmount");
       const methodEl = document.getElementById("displayMethod");
       const messageEl = document.getElementById("displayMessage");
@@ -304,26 +304,28 @@
 
       let currentRef = "";
 
-      const renderReceipt = ({ ref, createdAt, donorName, amount, method, message }) => {
+      const renderReceipt = ({ ref, createdAt, nickname, amount, method, message }) => {
         currentRef = ref;
         refEl.textContent = ref || "未提供 / N/A";
         dateTimeEl.textContent = `交易日期時間 / 取引日時：${formatDateTime(createdAt)}`;
-        donorNameEl.textContent = donorName || "匿名 / 匿名 / Anonymous";
+        nicknameEl.textContent = nickname || "匿名 / 匿名 / Anonymous";
         amountEl.textContent = amount || "未提供 / N/A";
         methodEl.textContent = methodMap[method] || method || "未提供 / N/A";
         messageEl.textContent = message || "無留言 / なし / No message";
       };
 
       const renderUnverified = (msg) => {
-        statusIcon.textContent = "!";
-        statusIcon.style.color = "#c00";
+        if (statusIcon) {
+          statusIcon.textContent = "!";
+          statusIcon.style.color = "#c00";
+        }
         statusTitle.textContent = "未能確認付款";
         statusSubtitleJa.textContent = "決済を確認できませんでした";
         statusSubtitleEn.textContent = "Payment could not be verified";
         currentRef = sessionId || "";
         refEl.textContent = sessionId || "未提供 / N/A";
         dateTimeEl.textContent = `交易日期時間 / 取引日時：${formatDateTime()}`;
-        donorNameEl.textContent = "-";
+        nicknameEl.textContent = "-";
         amountEl.textContent = msg || "未能確認 / Unverified";
         methodEl.textContent = "-";
         messageEl.textContent = "-";
@@ -342,7 +344,7 @@
             renderReceipt({
               ref: data.ref || sessionId,
               createdAt: data.createdAt || (data.created ? data.created * 1000 : null),
-              donorName: data.donorName,
+              nickname: data.nickname,
               amount: data.amount,
               method: data.method,
               message: data.message
@@ -356,7 +358,7 @@
         renderReceipt({
           ref: fallbackRef,
           createdAt: params.get("createdAt"),
-          donorName: params.get("donorName"),
+          nickname: params.get("nickname"),
           amount: params.get("amount"),
           method: params.get("method"),
           message: params.get("message")
