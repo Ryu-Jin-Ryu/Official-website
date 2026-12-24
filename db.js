@@ -110,10 +110,26 @@ const listSupports = ({ q = "", status = "" } = {}) => {
   return db.prepare(`SELECT * FROM supports ${where} ORDER BY id DESC`).all(...params);
 };
 
+const deleteSupportByKey = (key) => {
+  const cleanKey = String(key || "").trim();
+  if (!cleanKey) return false;
+
+  const info = db
+    .prepare(`DELETE FROM supports WHERE session_id = ? OR ref = ?`)
+    .run(cleanKey, cleanKey);
+
+  if (info.changes > 0) {
+    syncCsv();
+    return true;
+  }
+  return false;
+};
+
 module.exports = {
   db,
   CSV_FILE,
   upsertSupport,
   getSupportBySessionId,
-  listSupports
+  listSupports,
+  deleteSupportByKey
 };
