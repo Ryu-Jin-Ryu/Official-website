@@ -7,7 +7,8 @@ const {
   CSV_FILE,
   upsertSupport,
   getSupportBySessionId,
-  listSupports
+  listSupports,
+  deleteSupportByKey
 } = require("./db");
 
 const app = express();
@@ -50,7 +51,111 @@ const verifyAdminKey = (candidate) => {
   return crypto.timingSafeEqual(a, b);
 };
 
-// Webhook 必須在 express.json() 之前使用 raw body
+const AUTH_RATE_WINDOW_MS = 15 * 60 * 1000;
+const AUTH_MAX_FAILURES = 5;
+const authFailuresByIp = new Map();
+
+const getClientIp = (req) => {
+  const forwarded = req.headers["x-forwarded-for"];
+  if (typeof forwarded === "string" && forwarded.trim()) {
+    return forwarded.split(",")[0].trim();
+  }
+  return req.socket?.remoteAddress || req.ip || "unknown";
+};
+
+const pruneAuthFailures = (now = Date.now()) => {
+  for (const [ip, entry] of authFailuresByIp.entries()) {
+    const expiredWindow = now - entry.windowStart >= AUTH_RATE_WINDOW_MS;
+    const lockEnded = !entry.lockedUntil || entry.lockedUntil <= now;
+    if (expiredWindow && lockEnded) {
+      authFailuresByIp.delete(ip);
+    }
+  }
+};
+
+const checkAuthRateLimit = (req, res, next) => {
+  const now = Date.now();
+  pruneAuthFailures(now);
+
+  const ip = getClientIp(req);
+  const entry = authFailuresByIp.get(ip);
+
+  if (entry?.lockedUntil && entry.lockedUntil > now) {
+    const retryAfterSec = Math.ceil((entry.lockedUntil - now) / 1000);
+    res.set("Retry-After", String(retryAfterSec));
+    return res.status(429).json({
+      error: "登入嘗試過多，請稍後再試",
+      retryAfterSec
+    });
+  }
+
+  req.authClientIp = ip;
+  next();
+};
+
+const recordAuthFailure = (ip) => {
+  const now = Date.now();
+  const current = authFailuresByIp.get(ip);
+
+  if (!current || now - current.windowStart >= AUTH_RATE_WINDOW_MS) {
+    authFailuresByIp.set(ip, {
+      count: 1,
+      windowStart: now,
+      lockedUntil: 0
+    });
+    return;
+  }
+
+  current.count += 1;
+  if (current.count >= AUTH_MAX_FAILURES) {
+    current.lockedUntil = now + AUTH_RATE_WINDOW_MS;
+  }
+};
+
+const clearAuthFailures = (ip) => {
+  authFailuresByIp.delete(ip);
+};
+
+const ADMIN_TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+const adminTokens = new Map();
+
+const pruneExpiredTokens = () => {
+  const now = Date.now();
+  for (const [token, expiresAt] of adminTokens.entries()) {
+    if (expiresAt <= now) {
+      adminTokens.delete(token);
+    }
+  }
+};
+
+const issueAdminToken = () => {
+  pruneExpiredTokens();
+  const token = crypto.randomBytes(32).toString("hex");
+  const expiresAt = Date.now() + ADMIN_TOKEN_TTL_MS;
+  adminTokens.set(token, expiresAt);
+  return { token, expiresAt };
+};
+
+const requireAdminToken = (req, res, next) => {
+  pruneExpiredTokens();
+  const authHeader = String(req.headers.authorization || "");
+  const match = authHeader.match(/^Bearer\s+([a-f0-9]{64})$/i);
+  if (!match) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  const token = match[1];
+  const expiresAt = adminTokens.get(token);
+  if (!expiresAt || expiresAt <= Date.now()) {
+    adminTokens.delete(token);
+    return res.status(401).json({ error: "Token expired or invalid" });
+  }
+
+  req.adminToken = token;
+  req.adminTokenExpiresAt = expiresAt;
+  next();
+};
+
 app.post("/api/webhook", express.raw({ type: "application/json" }), (req, res) => {
   let event;
 
@@ -96,13 +201,11 @@ app.post("/api/webhook", express.raw({ type: "application/json" }), (req, res) =
 app.use(express.json({ limit: "64kb" }));
 app.use(express.static(__dirname));
 
-// 頁面短路由（與前端連結對齊）
 app.get("/main", (req, res) => res.sendFile(path.join(__dirname, "main.html")));
 app.get("/support", (req, res) => res.sendFile(path.join(__dirname, "support.html")));
 app.get("/success", (req, res) => res.sendFile(path.join(__dirname, "success.html")));
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
 
-// 建立付款 Session
 app.post("/api/create-checkout-session", async (req, res) => {
   const nickname = String(req.body?.nickname || "").trim().slice(0, 60);
   const email = String(req.body?.email || "").trim().slice(0, 120);
@@ -189,7 +292,6 @@ app.post("/api/create-checkout-session", async (req, res) => {
   }
 });
 
-// 收據頁查詢 API
 app.get("/api/checkout-session", async (req, res) => {
   const sessionId = String(req.query?.session_id || "").trim();
   if (!sessionId) {
@@ -232,30 +334,48 @@ app.get("/api/checkout-session", async (req, res) => {
   });
 });
 
-// 後台登入驗證
-app.post("/api/admin/auth", (req, res) => {
+app.post("/api/admin/auth", checkAuthRateLimit, (req, res) => {
   if (!verifyAdminKey(req.body?.key)) {
+    recordAuthFailure(req.authClientIp);
     return res.status(401).json({ error: "Unauthorized" });
   }
+
+  clearAuthFailures(req.authClientIp);
+  const { token, expiresAt } = issueAdminToken();
+  res.json({
+    ok: true,
+    token,
+    expiresAt: new Date(expiresAt).toISOString()
+  });
+});
+
+app.post("/api/admin/logout", requireAdminToken, (req, res) => {
+  adminTokens.delete(req.adminToken);
   res.json({ ok: true });
 });
 
-// 後台列表查詢
-app.get("/api/admin/supports", (req, res) => {
-  if (!verifyAdminKey(req.headers["x-admin-key"])) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+app.get("/api/admin/supports", requireAdminToken, (req, res) => {
   const q = String(req.query.q || "").trim();
   const status = String(req.query.status || "").trim();
   const rows = listSupports({ q, status });
   res.json({ count: rows.length, records: rows });
 });
 
-// 下載 CSV
-app.get("/api/admin/export.csv", (req, res) => {
-  if (!verifyAdminKey(req.headers["x-admin-key"])) {
-    return res.status(401).send("Unauthorized");
+app.delete("/api/admin/supports/:sessionId", requireAdminToken, (req, res) => {
+  const sessionId = decodeURIComponent(String(req.params.sessionId || "")).trim();
+  if (!sessionId) {
+    return res.status(400).json({ error: "缺少 sessionId" });
   }
+
+  const deleted = deleteSupportByKey(sessionId);
+  if (!deleted) {
+    return res.status(404).json({ error: "找不到該筆紀錄" });
+  }
+
+  res.json({ ok: true, deleted: sessionId });
+});
+
+app.get("/api/admin/export.csv", requireAdminToken, (req, res) => {
   res.download(CSV_FILE, "supports.csv");
 });
 
