@@ -44,17 +44,6 @@
         background: #fff;
       }
 
-      .login-box {
-        max-width: 420px;
-        margin: 40px auto;
-      }
-
-      label {
-        display: block;
-        margin-bottom: 6px;
-        font-size: 14px;
-      }
-
       input,
       select,
       textarea {
@@ -309,25 +298,9 @@
         <a href="main"><img src="Dragon_God_4K.jpg" alt="龍神竜" /></a>
         <span>龍神竜 – 贊助紀錄後台</span>
       </span>
-      <button type="button" class="btn secondary hidden" id="logoutBtn">登出 / Logout</button>
     </h1>
 
-    <div class="box login-box" id="loginPanel">
-      <form id="loginForm">
-        <label for="adminKeyInput">管理員密碼 (ADMIN_KEY)</label>
-        <input
-          type="password"
-          id="adminKeyInput"
-          placeholder="輸入 ADMIN_KEY"
-          required
-          autocomplete="current-password"
-        />
-        <button type="submit" class="btn" style="width: 100%; margin-top: 14px;">登入後台</button>
-        <div class="error-msg" id="loginError"></div>
-      </form>
-    </div>
-
-    <div class="box hidden" id="dashboardPanel">
+    <div class="box" id="dashboardPanel">
       <div class="toolbar">
         <input type="search" id="searchInput" placeholder="搜尋編號 / 匿稱 / Email / 留言..." />
         <select id="monthSelect">
@@ -340,7 +313,6 @@
       <div class="stats" id="statsBar">
         <span class="stat-pill" id="statCount">筆數：0</span>
         <span class="stat-pill" id="statTotal">總金額：HKD $ 0.00</span>
-        <span class="stat-pill" id="statExpiry">Token 有效至：-</span>
       </div>
 
       <div id="monthlyContainer"></div>
@@ -365,15 +337,8 @@
     </div>
 
     <script>
-      const SESSION_KEY = "rjr_admin_session";
       const UNDO_MS = 5000;
 
-      const logoutBtn = document.getElementById("logoutBtn");
-      const loginPanel = document.getElementById("loginPanel");
-      const loginForm = document.getElementById("loginForm");
-      const adminKeyInput = document.getElementById("adminKeyInput");
-      const loginError = document.getElementById("loginError");
-      const dashboardPanel = document.getElementById("dashboardPanel");
       const searchInput = document.getElementById("searchInput");
       const monthSelect = document.getElementById("monthSelect");
       const refreshBtn = document.getElementById("refreshBtn");
@@ -384,7 +349,6 @@
       const closeCsvBtn = document.getElementById("closeCsvBtn");
       const monthlyContainer = document.getElementById("monthlyContainer");
       const dashError = document.getElementById("dashError");
-      const statExpiry = document.getElementById("statExpiry");
       const undoToast = document.getElementById("undoToast");
       const undoText = document.getElementById("undoText");
       const undoBtn = document.getElementById("undoBtn");
@@ -395,61 +359,6 @@
       let pendingUndo = null;
 
       const rowKey = (r) => String(r.session_id || r.ref || r.id);
-
-      const getSession = () => {
-        try {
-          const raw = sessionStorage.getItem(SESSION_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          const expMs = Date.parse(parsed?.expiresAt || "");
-          if (!parsed?.token || !Number.isFinite(expMs) || expMs <= Date.now()) {
-            sessionStorage.removeItem(SESSION_KEY);
-            return null;
-          }
-          return parsed;
-        } catch {
-          sessionStorage.removeItem(SESSION_KEY);
-          return null;
-        }
-      };
-
-      const setSession = (session) => {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      };
-
-      const clearUndoTimers = () => {
-        if (!pendingUndo) return;
-        clearTimeout(pendingUndo.timerId);
-        clearInterval(pendingUndo.intervalId);
-        pendingUndo = null;
-      };
-
-      const authHeaders = () => {
-        const s = getSession();
-        return s ? { Authorization: `Bearer ${s.token}` } : null;
-      };
-
-      const showDashboard = (expiresAt) => {
-        loginPanel.classList.add("hidden");
-        dashboardPanel.classList.remove("hidden");
-        logoutBtn.classList.remove("hidden");
-        statExpiry.textContent = `Token 有效至：${new Date(expiresAt).toLocaleString("zh-HK")}`;
-      };
-
-      const showLogin = (msg = "") => {
-        clearUndoTimers();
-        undoToast.classList.add("hidden");
-        sessionStorage.removeItem(SESSION_KEY);
-        allRows = [];
-        visibleRows = [];
-        pendingConfirmKey = null;
-        dashboardPanel.classList.add("hidden");
-        logoutBtn.classList.add("hidden");
-        csvPanel.classList.add("hidden");
-        toggleCsvBtn.textContent = "顯示 CSV";
-        loginPanel.classList.remove("hidden");
-        loginError.textContent = msg;
-      };
 
       const getMonthKey = (iso) => {
         const d = new Date(iso || "");
@@ -523,18 +432,11 @@
       };
 
       const commitDelete = async (row) => {
-        const headers = authHeaders();
-        if (!headers) return showLogin("登入已過期，請重新輸入密碼");
         const key = rowKey(row);
         try {
           const res = await fetch(`/api/admin/supports/${encodeURIComponent(key)}`, {
-            method: "DELETE",
-            headers
+            method: "DELETE"
           });
-          if (res.status === 401) {
-            showLogin("Token 無效或已過期，請重新登入");
-            return;
-          }
           if (!res.ok) {
             const data = await res.json().catch(() => ({}));
             throw new Error(data.error || `HTTP ${res.status}`);
@@ -542,6 +444,13 @@
         } catch (err) {
           dashError.textContent = err.message || "刪除紀錄失敗";
         }
+      };
+
+      const clearUndoTimers = () => {
+        if (!pendingUndo) return;
+        clearTimeout(pendingUndo.timerId);
+        clearInterval(pendingUndo.intervalId);
+        pendingUndo = null;
       };
 
       const finalizePendingUndo = async () => {
@@ -735,58 +644,22 @@
       };
 
       const loadSupports = async () => {
-        const headers = authHeaders();
-        if (!headers) return showLogin("登入已過期，請重新輸入密碼");
-
         dashError.textContent = "";
         pendingConfirmKey = null;
         try {
-          const res = await fetch("/api/admin/supports", { headers });
-          if (res.status === 401) {
-            return showLogin("Token 無效或已過期，請重新登入");
-          }
-          const data = await res.json();
+          const res = await fetch("/api/admin/supports");
+          const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
           allRows = Array.isArray(data.records) ? data.records : [];
           applyFiltersAndRender();
         } catch (err) {
+          allRows = [];
+          visibleRows = [];
+          monthlyContainer.innerHTML = `<div class="box">未能連線至後端 API</div>`;
+          renderStats([]);
           dashError.textContent = err.message || "載入資料時發生錯誤";
         }
       };
-
-      loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        loginError.textContent = "";
-        const key = adminKeyInput.value.trim();
-        if (!key) return;
-
-        try {
-          const res = await fetch("/api/admin/auth", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ key })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.token || !data.expiresAt) {
-            loginError.textContent = data.error || "ADMIN_KEY 錯誤";
-            return;
-          }
-          setSession({ token: data.token, expiresAt: data.expiresAt });
-          adminKeyInput.value = "";
-          showDashboard(data.expiresAt);
-          await loadSupports();
-        } catch {
-          loginError.textContent = "無法連線至後台伺服器";
-        }
-      });
-
-      logoutBtn.addEventListener("click", async () => {
-        const headers = authHeaders();
-        if (headers) {
-          await fetch("/api/admin/logout", { method: "POST", headers }).catch(() => {});
-        }
-        showLogin();
-      });
 
       refreshBtn.addEventListener("click", loadSupports);
       monthSelect.addEventListener("change", applyFiltersAndRender);
@@ -798,9 +671,6 @@
       });
 
       toggleCsvBtn.addEventListener("click", async () => {
-        const headers = authHeaders();
-        if (!headers) return showLogin("登入已過期，請重新輸入密碼");
-
         const willShow = csvPanel.classList.contains("hidden");
         if (!willShow) {
           csvPanel.classList.add("hidden");
@@ -810,8 +680,7 @@
 
         dashError.textContent = "";
         try {
-          const res = await fetch("/api/admin/export.csv", { headers });
-          if (res.status === 401) return showLogin("Token 無效或已過期，請重新登入");
+          const res = await fetch("/api/admin/export.csv");
           if (!res.ok) throw new Error("載入 CSV 失敗");
           const text = await res.text();
           csvOutput.value = text.replace(/^\uFEFF/, "");
@@ -840,11 +709,7 @@
         setTimeout(() => { copyCsvBtn.textContent = orig; }, 1500);
       });
 
-      const initialSession = getSession();
-      if (initialSession) {
-        showDashboard(initialSession.expiresAt);
-        loadSupports();
-      }
+      loadSupports();
     </script>
   </body>
 </html>
