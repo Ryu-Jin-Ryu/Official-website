@@ -768,7 +768,7 @@
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.token || !data.expiresAt) {
-            loginError.textContent = "ADMIN_KEY 錯誤";
+            loginError.textContent = data.error || "ADMIN_KEY 錯誤";
             return;
           }
           setSession({ token: data.token, expiresAt: data.expiresAt });
